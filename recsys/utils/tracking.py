@@ -31,9 +31,18 @@ TRACKING_DB = REPO_ROOT / "mlflow.db"
 ARTIFACT_ROOT = REPO_ROOT / "mlartifacts"
 
 
+def on_databricks() -> bool:
+    return "DATABRICKS_RUNTIME_VERSION" in os.environ
+
+
 def tracking_uri() -> str:
-    """The shared store's URI (or MLFLOW_TRACKING_URI, if set)."""
-    return os.environ.get("MLFLOW_TRACKING_URI") or f"sqlite:///{TRACKING_DB}"
+    """The shared store's URI (or MLFLOW_TRACKING_URI, if set).
+
+    On Databricks the workspace's own tracking server is used instead.
+    """
+    if os.environ.get("MLFLOW_TRACKING_URI"):
+        return os.environ["MLFLOW_TRACKING_URI"]
+    return "databricks" if on_databricks() else f"sqlite:///{TRACKING_DB}"
 
 
 def setup_mlflow(experiment: str, verbose: bool = True):
@@ -49,6 +58,12 @@ def setup_mlflow(experiment: str, verbose: bool = True):
 
     uri = tracking_uri()
     mlflow.set_tracking_uri(uri)
+    if uri == "databricks" and not experiment.startswith("/"):
+        # Databricks experiment names are workspace paths; a bare name is
+        # rejected. Runs go to the notebook's own experiment instead.
+        if verbose:
+            print(f"MLflow: Databricks notebook experiment (runs for '{experiment}')")
+        return mlflow
     if uri.startswith("sqlite:") and mlflow.get_experiment_by_name(experiment) is None:
         mlflow.create_experiment(
             experiment, artifact_location=(ARTIFACT_ROOT / experiment).as_uri())
