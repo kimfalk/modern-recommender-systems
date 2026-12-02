@@ -53,7 +53,7 @@ TREE_FAMILIES = [
   "lambdamart_graded",
 ]
 
-# What ch07_ordering.ipynb runs today, to flag where tuning picks something else.
+# What 02_ordering.ipynb runs today, to flag where tuning picks something else.
 NOTEBOOK_DEFAULTS = {
   "tree": {**sel.DEFAULT_TREE, "n_estimators": 600},
   "lambdarank": {"truncation_level": 30},

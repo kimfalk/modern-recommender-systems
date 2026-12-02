@@ -17,6 +17,7 @@ the top of the list is `lambdarank_truncation_level` (LightGBM default 30).
 
 from __future__ import annotations
 
+import sys
 import warnings
 from contextlib import contextmanager
 
@@ -24,12 +25,18 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
+# On macOS the LightGBM wheel loads Homebrew's libomp while torch bundles its
+# own; with torch imported first, any multi-threaded LightGBM call (fit or
+# predict) segfaults. One thread avoids it; elsewhere use all cores.
+LGBM_N_JOBS = 1 if sys.platform == "darwin" else -1
+
 GBDT_PARAMS = dict(
   n_estimators=600,
   learning_rate=0.05,
   num_leaves=63,
   min_child_samples=100,
   importance_type="gain",
+  n_jobs=LGBM_N_JOBS,
   verbose=-1,
 )
 
@@ -172,10 +179,12 @@ def explain_ranker(
   """
   import shap
 
-  explainer = shap.TreeExplainer(getattr(model, "model", model))
-  values = explainer.shap_values(sample[feature_cols])
-  if isinstance(values, list):  # older shap, binary classifier
-    values = values[-1]
+  # TreeSHAP straight from LightGBM: the same values shap.TreeExplainer
+  # returns (it calls this), but with the thread count under our control.
+  # The last column is the expected value, not a feature.
+  booster = getattr(model, "model", model).booster_
+  values = booster.predict(sample[feature_cols], pred_contrib=True,
+                           num_threads=LGBM_N_JOBS)[:, :-1]
   if center_by_user:
     frame = pd.DataFrame(values, index=sample.index, columns=feature_cols)
     values = (frame - frame.groupby(sample["userId"]).transform("mean")).to_numpy()
