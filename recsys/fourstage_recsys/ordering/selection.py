@@ -139,7 +139,7 @@ def attach_graded_labels(frame: pd.DataFrame, heldout: pd.DataFrame) -> pd.DataF
 
 
 def load_ordering_data(art_dir: Path) -> dict:
-  """The chapter-7 training and test frames, built as in ch07_ordering.ipynb.
+  """The chapter-7 training and test frames, built as in 02_ordering.ipynb.
 
   Training rows: features from history before the mid and late slices,
   labels from mid. Test rows: history before late, labels from late.

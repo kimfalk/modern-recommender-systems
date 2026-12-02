@@ -7,7 +7,7 @@ labels in the 60-70% slice. Writes, next to the existing exports:
   candidates_tune.parquet   candidates + cross-encoder scores for the tuning rows
   tuning_labels.parquet     the 60-70% positives (the tuning labels)
 
-It starts from ch07_00_export_upstream.ipynb's outputs (positives.parquet,
+It starts from 01_export_upstream.ipynb's outputs (positives.parquet,
 movies.parquet), so the raw MovieLens files are not needed, and checks that
 the slices and the item index reproduce the stored ones before fitting.
 The notebook runs the same steps when it is rerun from the raw data.
