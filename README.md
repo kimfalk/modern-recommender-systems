@@ -53,6 +53,23 @@ uv run mlflow ui --backend-store-uri sqlite:///mlflow.db
 
 In VS Code or PyCharm, select `.venv/bin/python` as the interpreter.
 
+### Starting the Jupyter Server
+
+Once `.venv/` exists, start JupyterLab from the repository root:
+
+```bash
+uv run --no-sync jupyter lab
+```
+
+`--no-sync` uses the environment as installed and skips re-syncing it with
+`uv.lock` (leave it out if you want uv to bring the environment up to date
+first). Add `--no-browser` to keep a browser tab from opening automatically.
+
+The server prints a URL with an access token, such as
+`http://localhost:8888/lab?token=...`. Open that URL in your browser, or pick
+the server as the kernel source in VS Code. Press `Ctrl+C` twice in the
+terminal to stop the server.
+
 **Adding a dependency:** `uv add <package>` (or `uv add --dev <package>` for
 tools), then refresh the pip file with
 `uv export --format requirements-txt --no-hashes --no-dev --no-emit-project -o requirements.txt`.

@@ -289,9 +289,10 @@ def load_tmdb_movie_descriptions(
 
     fetched = 0
     for i, movie_id in enumerate(sorted(missing_ids), start=1):
-        tmdb_id = int(tmdb_lookup.get(movie_id))
-        if tmdb_id is None or pd.isna(tmdb_id):
+        tmdb_id = tmdb_lookup.get(movie_id)
+        if tmdb_id is None or pd.isna(tmdb_id):  # no TMDB id in links.csv
             continue
+        tmdb_id = int(tmdb_id)
         try:
             resp = requests.get(
                 base_url.format(tmdb_id=int(tmdb_id)),
