@@ -22,7 +22,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import matplotlib.pyplot as plt
+
 from .paths import FIGURES_DIR, display_path
+
+# savefig metadata that leaves out the creation date. PNG has none by default.
+_NO_TIMESTAMP = {"svg": {"Date": None}, "pdf": {"CreationDate": None}}
 
 
 def chapter_dir(chapter: int | str) -> Path:
@@ -43,8 +48,12 @@ def save_figure(fig, name: str, chapter: int | str,
     """
     out = chapter_dir(chapter)
     paths = [out / f"{name}.{ext}" for ext in formats]
-    for path in paths:
-        fig.savefig(path, dpi=dpi, bbox_inches="tight")
+    # Same figure, same bytes: a fixed salt for the SVG element IDs and no
+    # timestamp, so rerunning a notebook leaves unchanged figures out of the diff.
+    with plt.rc_context({"svg.hashsalt": "modern-recsys"}):
+        for path, ext in zip(paths, formats):
+            fig.savefig(path, dpi=dpi, bbox_inches="tight",
+                        metadata=_NO_TIMESTAMP.get(ext))
     if verbose:
         print(f"Saved figure: {display_path(out / name)}.{{{','.join(formats)}}}")
     return paths
